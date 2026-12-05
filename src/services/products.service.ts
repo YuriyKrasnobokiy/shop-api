@@ -100,3 +100,15 @@ export const updateProductById = async (id: string, data: CreateProductDto) => {
   await writeFile(productsPath, JSON.stringify(updatedProducts, null, 2), 'utf-8');
   return updatedProduct;
 }
+
+export const deleteProductById = async (id: string) => {
+  const products = await getAllProducts();
+
+  const filteredProducts = products.filter((p) => p.id !== id);
+
+  if (filteredProducts.length === products.length) {
+    throw new AppError(404, "Product not found");
+  }
+
+  await writeFile(productsPath, JSON.stringify(filteredProducts, null, 2), 'utf-8');
+};

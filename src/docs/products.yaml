@@ -367,3 +367,59 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 error: Internal server error
+
+    delete:
+      tags:
+        - Products
+      summary: Delete product by ID
+      description: Deletes an existing product by its Nano ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product Nano ID
+          schema:
+            type: string
+            example: xQFvthJ0NcEXSpGHf_W4R
+
+      responses:
+        '200':
+          description: Product deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - message
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Product with id xQFvthJ0NcEXSpGHf_W4R has been deleted successfully
+
+        '400':
+          description: Invalid product ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Invalid id
+
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Product not found
+
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Internal server error

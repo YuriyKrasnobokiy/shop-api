@@ -1,16 +1,5 @@
 [
   {
-    "name": "Metallica Logo T-Shirt",
-    "band": "Metallica",
-    "price": 25,
-    "stock": 20,
-    "image": "/images/products/metallica-shirt.jpg",
-    "description": "Classic Metallica logo T-shirt made from 100% cotton.",
-    "categoryId": 0,
-    "size": "xl",
-    "id": "xQFvthJ0NcEXSpGHf_W4R"
-  },
-  {
     "id": "jZk7daBs1HU4201_40GY9",
     "name": "Iron Maiden Eddie T-Shirt",
     "band": "Iron Maiden",

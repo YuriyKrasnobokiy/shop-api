@@ -4,6 +4,7 @@ import {
   getOneProductById,
   createProduct,
   updateProductById,
+  deleteProductById,
 } from "../services/products.service.js";
 import type { ProductQueryParams } from "../types/product.js";
 import { isProductCategoryId } from "../utils/product-category.js";
@@ -99,4 +100,18 @@ export const editProductById = async (req: Request, res: Response) => {
   const updatedProduct = await updateProductById(id, productData);
 
   return res.status(200).json(updatedProduct);
+}
+
+export const removeProductById = async (req: Request, res: Response) => {
+  const id = req.params.id;
+
+  if (typeof id !== "string" || !id.trim()) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+
+  await deleteProductById(id);
+
+  return res.status(200).json({
+    message: `Product with id ${id} has been deleted successfully`,
+  });
 }
