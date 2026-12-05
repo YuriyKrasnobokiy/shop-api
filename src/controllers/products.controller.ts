@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import {
-  getAllProducts,
   getProductsList as getProductsListService,
   getOneProductById,
   createProduct,
+  updateProductById,
 } from "../services/products.service.js";
 import type { ProductQueryParams } from "../types/product.js";
 import { isProductCategoryId } from "../utils/product-category.js";
@@ -86,4 +86,17 @@ export const createNewProduct = async (req: Request, res: Response) => {
     console.error(error);
     res.status(500).json({ error: "Internal server error" });
   }
+}
+
+export const editProductById = async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const productData = req.body;
+
+  if (typeof id !== "string" || !id.trim()) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+  
+  const updatedProduct = await updateProductById(id, productData);
+
+  return res.status(200).json(updatedProduct);
 }

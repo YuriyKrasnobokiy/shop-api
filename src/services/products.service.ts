@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { CreateProductDto, Product, ProductQueryParams } from "../types/product.js";
 import { nanoid } from "nanoid";
+import { AppError } from "../errors/app.error.js";
 
 const productsPath = path.resolve('src','data', 'products.json');
 
@@ -79,4 +80,23 @@ export const createProduct = async (product: CreateProductDto) => {
   await writeFile(productsPath, JSON.stringify(newProducts, null, 2), 'utf-8');
 
   return newProduct;
+}
+
+export const updateProductById = async (id: string, data: CreateProductDto) => {
+  const products = await getAllProducts();
+  const product = products.find(p => p.id === id);
+
+  if(!product) {
+    throw new AppError(400, "Product not found");
+  }
+
+  if(product.categoryId !== data.categoryId){
+    throw new AppError(400, "Cannot change product category");
+  }
+
+  const updatedProduct = { ...data, id };
+  const updatedProducts = products.map((p) => (p.id === id ? updatedProduct : p));
+
+  await writeFile(productsPath, JSON.stringify(updatedProducts, null, 2), 'utf-8');
+  return updatedProduct;
 }

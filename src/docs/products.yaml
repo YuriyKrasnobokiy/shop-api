@@ -217,3 +217,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - Products
+      summary: Update product by ID
+      description: |
+        Fully replaces product data while preserving its Nano ID.
+        All required fields must be provided.
+        Changing the product category is not allowed.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product Nano ID
+          schema:
+            type: string
+            example: Vr5zwwxYshs0oy0LyFbXT
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProduct'
+            examples:
+              updatePrice:
+                summary: Update T-shirt price
+                value:
+                  name: Metallica Logo T-Shirt
+                  band: Metallica
+                  categoryId: 0
+                  price: 35
+                  stock: 20
+                  size: L
+                  image: /images/products/metallica-shirt.jpg
+                  description: Classic Metallica logo T-shirt made from 100% cotton.
+
+              updateStock:
+                summary: Update CD stock
+                value:
+                  name: Judas Priest - Painkiller
+                  band: Judas Priest
+                  categoryId: 1
+                  price: 14
+                  stock: 25
+                  image: /images/products/painkiller-cd.jpg
+                  description: Classic Judas Priest album Painkiller on CD.
+
+              invalidPrice:
+                summary: Invalid negative price
+                value:
+                  name: Metallica Logo T-Shirt
+                  band: Metallica
+                  categoryId: 0
+                  price: -25
+                  stock: 20
+                  size: L
+                  image: /images/products/metallica-shirt.jpg
+                  description: Classic Metallica logo T-shirt made from 100% cotton.
+
+              missingSize:
+                summary: Missing required T-shirt size
+                value:
+                  name: Metallica Logo T-Shirt
+                  band: Metallica
+                  categoryId: 0
+                  price: 25
+                  stock: 20
+                  image: /images/products/metallica-shirt.jpg
+                  description: Classic Metallica logo T-shirt made from 100% cotton.
+
+              changeCategory:
+                summary: Attempt to change product category
+                value:
+                  name: Metallica - Master of Puppets
+                  band: Metallica
+                  categoryId: 2
+                  price: 35
+                  stock: 10
+                  image: /images/products/master-of-puppets-vinyl.jpg
+                  description: Metallica masterpiece Master of Puppets on vinyl.
+
+      responses:
+        '200':
+          description: Product updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+              example:
+                id: Vr5zwwxYshs0oy0LyFbXT
+                name: Metallica Logo T-Shirt
+                band: Metallica
+                categoryId: 0
+                price: 35
+                stock: 20
+                size: L
+                image: /images/products/metallica-shirt.jpg
+                description: Classic Metallica logo T-shirt made from 100% cotton.
+
+        '400':
+          description: Invalid request body, invalid ID or forbidden category change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidPrice:
+                  summary: Negative product price
+                  value:
+                    error: Invalid request body
+                    details:
+                      - field: price
+                        message: "Too small: expected number to be >0"
+
+                missingSize:
+                  summary: Missing T-shirt size
+                  value:
+                    error: Invalid request body
+                    details:
+                      - field: size
+                        message: "Invalid input: expected string, received undefined"
+
+                categoryMismatch:
+                  summary: Product category cannot be changed
+                  value:
+                    error: Cannot change product category
+
+                invalidId:
+                  summary: Invalid product ID
+                  value:
+                    error: Invalid id
+
+        '404':
+          description: Product not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Product not found
+
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Internal server error
