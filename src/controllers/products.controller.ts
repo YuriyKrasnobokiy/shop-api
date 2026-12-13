@@ -1,14 +1,24 @@
 import type { Request, Response } from "express";
 import {
-  getProductsList as getProductsListService,
-  getOneProductById,
   createProduct,
-  updateProductById,
   deleteProductById,
+  getOneProductById,
+  getProductsList as getProductsListService,
+  updateProductById,
 } from "../services/products.service.js";
-import type { ProductQueryParams } from "../types/product.js";
+import type { ProductIdParams, ProductQueryParams } from "../types/product.js";
 import { isProductCategoryId } from "../utils/product-category.js";
 import { parseQueryNumber } from "../utils/query-number.js";
+
+/*
+ * Express 5 automatically forwards rejected promises from async route handlers
+ * to the global error-handling middleware.
+ *
+ * Therefore, local try/catch blocks are unnecessary unless specific
+ * error handling or recovery logic is required.
+ *
+ * All unhandled errors, including AppError, are handled by errorHandler.
+ */
 
 export const getProductsList = async (req: Request, res: Response) => {
   const offset = parseQueryNumber(req.query.offset, 0);
@@ -44,74 +54,43 @@ export const getProductsList = async (req: Request, res: Response) => {
     sortBy,
   };
 
-  try {
-    const result = await getProductsListService(params);
-    res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const result = await getProductsListService(params);
+  res.status(200).json(result);
 };
 
 // Get a single product by ID
 
-export const getProductById = async (req: Request, res: Response) => {
+export const getProductById = async (req: Request<ProductIdParams>, res: Response) => {
   const id = req.params.id;
 
-  if (typeof id !== "string" || !id.trim()) {
-    return res.status(400).json({ error: "Invalid id" });
-  }
+  const result = await getOneProductById(id);
 
-  try {
-    const result = await getOneProductById(id);
-
-    if (!result) {
-      return res.status(404).json({
-        error: "Product not found",
-      });
-    }
-    res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
+  if (!result) {
+    return res.status(404).json({
+      error: "Product not found",
+    });
   }
+  res.status(200).json(result);
 };
 
 export const createNewProduct = async (req: Request, res: Response) => {
   const productData = req.body;
 
-  try {
-    const newProduct = await createProduct(productData);
-    res.status(201).json(newProduct);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal server error" });
-  }
-}
+  const newProduct = await createProduct(productData);
+  res.status(201).json(newProduct);
+};
 
-export const editProductById = async (req: Request, res: Response) => {
+export const editProductById = async (req: Request<ProductIdParams>, res: Response) => {
   const id = req.params.id;
   const productData = req.body;
-
-  if (typeof id !== "string" || !id.trim()) {
-    return res.status(400).json({ error: "Invalid id" });
-  }
-  
   const updatedProduct = await updateProductById(id, productData);
+  res.status(200).json(updatedProduct);
+};
 
-  return res.status(200).json(updatedProduct);
-}
-
-export const removeProductById = async (req: Request, res: Response) => {
+export const removeProductById = async (req: Request<ProductIdParams>, res: Response) => {
   const id = req.params.id;
-
-  if (typeof id !== "string" || !id.trim()) {
-    return res.status(400).json({ error: "Invalid id" });
-  }
-
   await deleteProductById(id);
-
-  return res.status(200).json({
+  res.status(200).json({
     message: `Product with id ${id} has been deleted successfully`,
   });
-}
+};

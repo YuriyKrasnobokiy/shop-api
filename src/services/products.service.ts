@@ -87,7 +87,7 @@ export const updateProductById = async (id: string, data: CreateProductDto) => {
   const product = products.find(p => p.id === id);
 
   if(!product) {
-    throw new AppError(400, "Product not found");
+    throw new AppError(404, "Product not found");
   }
 
   if(product.categoryId !== data.categoryId){

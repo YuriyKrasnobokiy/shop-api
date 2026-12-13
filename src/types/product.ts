@@ -11,6 +11,10 @@ interface BaseProduct {
   description: string;
 }
 
+export type ProductIdParams = {
+  id: string;
+};
+
 export const PRODUCT_CATEGORY_IDS = [0, 1, 2] as const;
 export type ProductCategoryId = typeof PRODUCT_CATEGORY_IDS[number];
 export interface TShirt extends BaseProduct {
